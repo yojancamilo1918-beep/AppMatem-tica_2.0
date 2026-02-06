@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemáticas Biológicas - π y Python</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+            color: #333;
+            overflow: hidden;
+        }
+        
+        /* Menú lateral izquierdo - Tema rojo con matemáticas biológicas */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(to bottom, #c62828 0%, #b71c1c 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.25);
+            z-index: 10;
+            position: relative;
+        }
+        
+        .sidebar::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M20,50 Q50,10 80,50 T20,50" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/><circle cx="30" cy="30" r="3" fill="rgba(255,255,255,0.05)"/><circle cx="70" cy="40" r="2" fill="rgba(255,255,255,0.05)"/><path d="M10,70 Q40,90 70,70" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></svg>');
+            background-size: 200px;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        .logo-container {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.3);
+        }
+        
+        .logo h1 {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .logo-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .menu {
+            padding: 25px 0;
+            flex-grow: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .menu-item {
+            padding: 18px 25px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            margin: 5px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            border-left-color: #4caf50;
+        }
+        
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left-color: #4caf50;
+            font-weight: bold;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .menu-item i {
+            margin-right: 15px;
+            font-size: 1.3rem;
+            width: 28px;
+            text-align: center;
+        }
+        
+        .menu-item-badge {
+            position: absolute;
+            right: 20px;
+            background-color: #4caf50;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+            line-height: 1.5;
+        }
+        
+        .footer p {
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+        
+        .university {
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+        
+        /* Contenido principal */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            padding: 20px 35px;
+            background-color: white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .header h2 {
+            color: #c62828;
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+        
+        .header-tag {
+            background-color: #4caf50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background-color: #fafbfd;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.6s;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Sección de historia de π */
+        .section-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            max-width: 1000px;
+            margin: 0 auto;
+            border-left: 5px solid #c62828;
+        }
+        
+        .section-title {
+            color: #c62828;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .history-text {
+            line-height: 1.7;
+            font-size: 1.05rem;
+            color: #444;
+            text-align: justify;
+        }
+        
+        .history-text p {
+            margin-bottom: 20px;
+        }
+        
+        .highlight {
+            background-color: rgba(198, 40, 40, 0.08);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c62828;
+            margin: 20px 0;
+        }
+        
+        .math-display {
+            text-align: center;
+            margin: 25px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        /* Sección de cálculo */
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .formula-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeaea;
+        }
+        
+        .formula-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-field {
+            margin-bottom: 20px;
+        }
+        
+        .input-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .input-field input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-field input:focus {
+            border-color: #c62828;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #c62828, #d32f2f);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        .calculate-btn:hover {
+            background: linear-gradient(to right, #b71c1c, #c62828);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(198, 40, 40, 0.2);
+        }
+        
+        .result-container {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #4caf50;
+            margin-top: 25px;
+        }
+        
+        .result-container h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #c62828;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .formulas-list {
+            margin-top: 25px;
+        }
+        
+        .formula-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .formula-name {
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 5px;
+        }
+        
+        /* Sección de Python */
+        .python-summary {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            max-width: 1000px;
+            margin: 0 auto;
+            border-left: 5px solid #2196f3;
+        }
+        
+        .python-highlight {
+            background-color: #f5f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .python-list {
+            padding-left: 25px;
+            margin: 20px 0;
+        }
+        
+        .python-list li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .course-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            min-width: 150px;
+            margin: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2196f3;
+            margin-bottom: 5px;
+        }
+        
+        /* Responsividad */
+        @media (max-width: 1024px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                overflow-y: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .menu {
+                display: flex;
+                padding: 15px 0;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .menu-item {
+                flex-direction: column;
+                padding: 12px 15px;
+                margin: 5px;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                min-width: 100px;
+                text-align: center;
+            }
+            
+            .menu-item:hover, .menu-item.active {
+                border-left-color: transparent;
+                border-bottom-color: #4caf50;
+            }
+            
+            .menu-item i {
+                margin-right: 0;
+                margin-bottom: 8px;
+                font-size: 1.5rem;
+            }
+            
+            .menu-item span {
+                font-size: 0.9rem;
+            }
+            
+            .menu-item-badge {
+                position: static;
+                margin-top: 5px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+        
+        /* Estilos para fórmulas matemáticas */
+        .math-formula {
+            font-size: 1.2rem;
+            padding: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .important-note {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .formula-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Menú lateral -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-dna"></i>
+                </div>
+                <h1>Matemáticas Biológicas</h1>
+                <div class="logo-subtitle">π, Python y Más</div>
+            </div>
+        </div>
+        
+        <div class="menu">
+            <div class="menu-item active" data-section="pi-history">
+                <i class="fas fa-history"></i>
+                <span>Historia de π</span>
+                <div class="menu-item-badge">Matemáticas</div>
+            </div>
+            <div class="menu-item" data-section="calculator">
+                <i class="fas fa-calculator"></i>
+                <span>Calculadora</span>
+                <div class="menu-item-badge">Fórmulas</div>
+            </div>
+            <div class="menu-item" data-section="python">
+                <i class="fab fa-python"></i>
+                <span>Resumen Python</span>
+                <div class="menu-item-badge">Programación</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><span class="university">Hecho por Yojan C. Vargas-Ramírez</span></p>
+            <p>Curso de Programación</p>
+            <p>Universidad CES</p>
+        </div>
+    </div>
+    
+    <!-- Contenido principal -->
+    <div class="main-content">
+        <div class="header">
+            <h2 id="section-title">Historia del Número π (Pi)</h2>
+            <div class="header-tag">
+                <i class="fas fa-calculator"></i> Matemáticas Biológicas
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- Sección de historia de π -->
+            <div class="content-section active" id="pi-history-section">
+                <div class="section-container">
+                    <h2 class="section-title">
+                        <i class="fas fa-book-open"></i> Historia del Número π
+                    </h2>
+                    
+                    <div class="history-text">
+                        <p>El número <strong>π</strong> (pi) representa la relación constante entre la circunferencia de cualquier círculo y su diámetro. Su historia se remonta a las primeras civilizaciones antiguas: babilonios, egipcios e indios ya conocían aproximaciones de este valor hacia el 2000 a.C., utilizando valores como 3.125 o 3.1605. En la Grecia antigua, matemáticos como <strong>Arquímedes</strong> (siglo III a.C.) emplearon polígonos inscritos y circunscritos para acotar π entre 3.1408 y 3.1429, un método geométrico que dominó durante siglos. El símbolo <strong>π</strong> fue introducido por el matemático galés <strong>William Jones</strong> en 1706, popularizado después por <strong>Leonhard Euler</strong>, quien lo adoptó en sus trabajos.</p>
+                        
+                        <div class="highlight">
+                            <div class="math-formula">
+                                \( \pi = \frac{C}{d} \approx 3.141592653589793 \)
+                            </div>
+                        </div>
+                        
+                        <p>Durante el siglo XVII, el desarrollo del cálculo infinitesimal por <strong>Newton</strong> y <strong>Leibniz</strong> permitió expresar π mediante series infinitas, como la de <strong>Leibniz</strong>: π/4 = 1 - 1/3 + 1/5 - 1/7 + ... En el siglo XVIII, se demostró que π es <strong>irracional</strong> (Johann Lambert, 1761) y luego <strong>trascendente</strong> (Ferdinand von Lindemann, 1882), probando así la imposibilidad de la cuadratura del círculo con regla y compás. En la era digital, con computadoras, se han calculado billones de decimales, aunque solo se necesitan unos 40 para precisiones cosmológicas. Hoy π es fundamental en matemáticas, física, ingeniería y aparece en contextos sorprendentes como la teoría de probabilidades y la relatividad.</p>
+                        
+                        <div class="math-display">
+                            <h4>Fórmula de Leibniz para π:</h4>
+                            <div class="math-formula">
+                                \( \frac{\pi}{4} = 1 - \frac{1}{3} + \frac{1}{5} - \frac{1}{7} + \frac{1}{9} - \cdots \)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de calculadora -->
+            <div class="content-section" id="calculator-section">
+                <div class="section-container">
+                    <h2 class="section-title">
+                        <i class="fas fa-calculator"></i> Calculadora y Fórmulas Matemáticas
+                    </h2>
+                    
+                    <div class="calculator-container">
+                        <div class="formula-section">
+                            <h3>Calculadora de Distribución Normal</h3>
+                            
+                            <div class="formula-display">
+                                <h4>Fórmula que se evalúa:</h4>
+                                <div class="math-formula">
+                                    \( f(x) = \dfrac{1}{\sigma\sqrt{2\pi}} \ e^{-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2} \)
+                                </div>
+                                <p>Donde: <br>
+                                \( \mu \) = media, \( \sigma \) = desviación estándar, \( x \) = valor a evaluar</p>
+                            </div>
+                            
+                            <div class="input-group">
+                                <div class="input-field">
+                                    <label for="mean">Media (\(\mu\)):</label>
+                                    <input type="number" id="mean" step="any" value="0">
+                                </div>
+                                
+                                <div class="input-field">
+                                    <label for="std-dev">Desviación Estándar (\(\sigma\)):</label>
+                                    <input type="number" id="std-dev" step="any" min="0.01" value="1">
+                                </div>
+                                
+                                <div class="input-field">
+                                    <label for="x-value">Valor de \(x\):</label>
+                                    <input type="number" id="x-value" step="any" value="0">
+                                </div>
+                            </div>
+                            
+                            <button class="calculate-btn" id="calculate-btn">
+                                <i class="fas fa-calculator"></i> Calcular Valor de f(x)
+                            </button>
+                            
+                            <div class="result-container" id="result-container" style="display: none;">
+                                <h4>Resultado:</h4>
+                                <div class="result-value" id="result-value">0.3989</div>
+                                
+                                <div id="formula-evaluation">
+                                    <p>Para los valores ingresados:</p>
+                                    <div class="math-formula">
+                                        \( f(<span id="x-display">0</span>) = \dfrac{1}{<span id="sigma-display">1</span>\sqrt{2\pi}} \ e^{-\frac{1}{2}\left(\frac{<span id="x-display2">0</span> - <span id="mean-display">0</span>}{<span id="sigma-display2">1</span>}\right)^2} \)
+                                    </div>
+                                    <div class="math-formula" style="font-size: 1.4rem; margin-top: 10px;">
+                                        \( \approx <span id="final-result">0.3989</span> \)
+                                    </div>
+                                </div>
+                                <p style="margin-top: 10px;">Este es el valor de la función de densidad de probabilidad en el punto especificado.</p>
+                            </div>
+                            
+                            <div class="important-note">
+                                <strong>Nota:</strong> Esta fórmula representa la función de densidad de probabilidad de una distribución normal (campana de Gauss). En el contexto biológico, se utiliza para modelar características como altura, peso, o parámetros fisiológicos en poblaciones.
+                            </div>
+                        </div>
+                        
+                        <div class="formula-section">
+                            <h3>Fórmulas Matemáticas Relevantes</h3>
+                            
+                            <div class="formulas-list">
+                                <div class="formula-item">
+                                    <div class="formula-name">Teorema de Pitágoras (Distancia)</div>
+                                    <div class="formula-display">
+                                        <div class="math-formula">
+                                            \( c = \sqrt{a^2 + b^2} \)
+                                        </div>
+                                        <p>Calcula la hipotenusa \(c\) de un triángulo rectángulo con catetos \(a\) y \(b\)</p>
+                                    </div>
+                                    <p>En biología, puede usarse para calcular distancias en estudios de territorio animal o distribución de especies.</p>
+                                </div>
+                                
+                                <div class="formula-item">
+                                    <div class="formula-name">Área del Círculo</div>
+                                    <div class="formula-display">
+                                        <div class="math-formula">
+                                            \( A = \pi r^2 \)
+                                        </div>
+                                        <p>Calcula el área \(A\) de un círculo de radio \(r\)</p>
+                                    </div>
+                                    <p>En biología, útil para calcular áreas de hábitats circulares, zonas de alimentación o secciones transversales de células.</p>
+                                </div>
+                                
+                                <div class="formula-item">
+                                    <div class="formula-name">Volumen de la Esfera</div>
+                                    <div class="formula-display">
+                                        <div class="math-formula">
+                                            \( V = \frac{4}{3} \pi r^3 \)
+                                        </div>
+                                        <p>Calcula el volumen \(V\) de una esfera de radio \(r\)</p>
+                                    </div>
+                                    <p>En biología, aplicable para estimar volúmenes celulares, tamaños de frutos o huevos, y en modelos de distribución tridimensional.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="result-container" style="margin-top: 20px;">
+                                <h4>Relación con Biología</h4>
+                                <p>Estas fórmulas demuestran cómo las matemáticas, especialmente la geometría y el cálculo, son herramientas fundamentales en la investigación biológica para cuantificar y modelar fenómenos naturales.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Python -->
+            <div class="content-section" id="python-section">
+                <div class="python-summary">
+                    <h2 class="section-title">
+                        <i class="fab fa-python"></i> Resumen Video Python
+                    </h2>
+                    
+                    <div class="history-text">
+                        <p>Este curso que encontré en YouTube empieza explicándome por qué Python es tan buena opción: el lenguaje es claro, se usa en un montón de app del diario vivir y hay mucha ayuda en línea. Después, me guía paso a paso para instalar Python y el Visual Studio Code en mi computadora, para luego escribir mi primer programa (el clásico "Hola Mundo") y entender lo básico, como qué es un número entero, un texto y cómo guardar esos valores en variables.</p>
+                        
+                        <div class="python-highlight">
+                            <h4>Conceptos Cubiertos en la Primera Hora:</h4>
+                            <ul class="python-list">
+                                <li><strong>Instalación:</strong> Python + Visual Studio Code</li>
+                                <li><strong>Primer programa:</strong> "Hola Mundo"</li>
+                                <li><strong>Tipos de datos:</strong> Enteros, flotantes, cadenas de texto</li>
+                                <li><strong>Variables:</strong> Cómo almacenar y manipular datos</li>
+                            </ul>
+                        </div>
+                        
+                        <p>Luego la cosa se pone más interesante. Aprendo a organizar mejor la información usando listas, tuplas y diccionarios, que son como diferentes tipos de contenedores. También veo cómo hacer operaciones matemáticas y comparaciones entre datos, que es la base para que el programa pueda "decidir" cosas más adelante. Todo esto en la primera hora.</p>
+                        
+                        <p>Es solo el comienzo, porque el curso es gigante (dura más de 8 horas), pero ya con esta base puedo seguir con temas más prácticos como los condicionales, los bucles y luego funciones. La verdad es que está bien estructurado para no abrumarte al principio y soltarte con lo esencial.</p>
+                        
+                        <div class="course-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">8+</div>
+                                <div>Horas de contenido</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">4</div>
+                                <div>Secciones principales</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">Python</div>
+                                <div>Lenguaje enseñado</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">VSCode</div>
+                                <div>Editor recomendado</div>
+                            </div>
+                        </div>
+                        
+                        <div class="python-highlight">
+                            <h4>Aplicación en Biología:</h4>
+                            <p>Python es especialmente útil en biología para análisis de datos genómicos, modelado de sistemas biológicos, procesamiento de imágenes médicas y bioinformática. Su sintaxis clara y librerías como NumPy, SciPy y Pandas lo hacen ideal para investigación científica.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configurar MathJax
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+        
+        // Variables de la aplicación
+        const menuItems = document.querySelectorAll('.menu-item');
+        const contentSections = document.querySelectorAll('.content-section');
+        const sectionTitle = document.getElementById('section-title');
+        
+        // Navegación del menú
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const sectionId = item.getAttribute('data-section');
+                
+                // Actualizar menú activo
+                menuItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                // Mostrar sección correspondiente
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                document.getElementById(`${sectionId}-section`).classList.add('active');
+                
+                // Actualizar título
+                const titles = {
+                    'pi-history': 'Historia del Número π (Pi)',
+                    'calculator': 'Calculadora y Fórmulas Matemáticas',
+                    'python': 'Resumen Video Python'
+                };
+                sectionTitle.textContent = titles[sectionId] || 'Matemáticas Biológicas';
+                
+                // Re-renderizar MathJax
+                MathJax.typesetPromise();
+            });
+        });
+        
+        // Calculadora de distribución normal
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resultContainer = document.getElementById('result-container');
+        
+        calculateBtn.addEventListener('click', () => {
+            // Obtener valores de entrada
+            const mean = parseFloat(document.getElementById('mean').value);
+            const stdDev = parseFloat(document.getElementById('std-dev').value);
+            const xValue = parseFloat(document.getElementById('x-value').value);
+            
+            // Validar entrada
+            if (isNaN(mean) || isNaN(stdDev) || isNaN(xValue)) {
+                alert('Por favor, ingresa valores numéricos válidos en todos los campos.');
+                return;
+            }
+            
+            if (stdDev <= 0) {
+                alert('La desviación estándar debe ser mayor que cero.');
+                return;
+            }
+            
+            // Calcular usando la fórmula: f(x) = (1/(σ√(2π))) * exp(-0.5*((x-μ)/σ)²)
+            const coefficient = 1 / (stdDev * Math.sqrt(2 * Math.PI));
+            const exponent = -0.5 * Math.pow((xValue - mean) / stdDev, 2);
+            const result = coefficient * Math.exp(exponent);
+            
+            // Actualizar los valores en la fórmula mostrada
+            document.getElementById('x-display').textContent = xValue;
+            document.getElementById('x-display2').textContent = xValue;
+            document.getElementById('mean-display').textContent = mean;
+            document.getElementById('sigma-display').textContent = stdDev;
+            document.getElementById('sigma-display2').textContent = stdDev;
+            
+            // Mostrar resultado
+            document.getElementById('result-value').textContent = result.toFixed(6);
+            document.getElementById('final-result').textContent = result.toFixed(6);
+            resultContainer.style.display = 'block';
+            
+            // Re-renderizar MathJax para las nuevas fórmulas
+            MathJax.typesetPromise();
+        });
+        
+        // Valores por defecto para el cálculo
+        document.getElementById('mean').value = 0;
+        document.getElementById('std-dev').value = 1;
+        document.getElementById('x-value').value = 0;
+        
+        // Calcular automáticamente al cargar la página
+        window.addEventListener('load', () => {
+            calculateBtn.click();
+            MathJax.typesetPromise();
+        });
+        
+        // Permitir calcular con Enter en cualquier campo de entrada
+        const inputFields = document.querySelectorAll('.input-field input');
+        inputFields.forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    calculateBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
